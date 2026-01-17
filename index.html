@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+
+<meta name="viewport"
+content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"/>
+
+<title>Chat Digitando</title>
+
+<style>
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+}
+
+body {
+  background: #111;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+}
+
+/* 📱 PHONE */
+.phone {
+  width: 360px;
+  max-width: 100vw;
+  height: 700px;
+  max-height: 100vh;
+  background: #000;
+  border-radius: 30px;
+  padding: 10px;
+  box-shadow: 0 0 30px rgba(0,0,0,0.8);
+}
+
+@media (max-width: 480px) {
+  body {
+    align-items: stretch;
+  }
+
+  .phone {
+    width: 100vw;
+    height: 100dvh;
+    border-radius: 0;
+    padding: env(safe-area-inset-top)
+             env(safe-area-inset-right)
+             env(safe-area-inset-bottom)
+             env(safe-area-inset-left);
+  }
+}
+
+/* SCREEN */
+.screen {
+  background: #e5ddd5;
+  height: 100%;
+  border-radius: 20px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+@media (max-width: 480px) {
+  .screen {
+    border-radius: 0;
+  }
+}
+
+/* HEADER */
+.header {
+  background: #075E54;
+  color: white;
+  padding: 10px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+/* PLAY BUTTON */
+.play {
+  background: #25D366;
+  border: none;
+  color: white;
+  padding: 6px 14px;
+  border-radius: 20px;
+  font-size: 14px;
+  cursor: pointer;
+  font-weight: bold;
+}
+
+/* CHAT */
+.chat {
+  flex: 1;
+  padding: 12px;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* MESSAGE */
+.message {
+  background: #dcf8c6;
+  padding: 12px;
+  border-radius: 12px;
+  max-width: 85%;
+  margin-bottom: 12px;
+  font-size: 15px;
+  line-height: 1.45;
+}
+
+/* INPUT */
+.input-area {
+  background: #f0f0f0;
+  padding: 10px;
+  display: flex;
+  align-items: center;
+}
+
+.input-area input {
+  flex: 1;
+  padding: 10px;
+  border-radius: 20px;
+  border: none;
+  outline: none;
+  font-size: 16px;
+}
+
+.send {
+  margin-left: 10px;
+  background: #25D366;
+  border: none;
+  color: white;
+  padding: 12px 16px;
+  border-radius: 50%;
+  cursor: pointer;
+  font-size: 18px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="phone">
+  <div class="screen">
+
+    <div class="header">
+      <div>WhatsApp</div>
+      <button class="play" onclick="toggleMusic()" id="playBtn">▶ tocar música</button>
+    </div>
+
+    <div class="chat" id="chat"></div>
+
+    <div class="input-area">
+      <input type="text" placeholder="Mensagem..." disabled />
+      <button class="send" onclick="sendMessage()">➤</button>
+    </div>
+
+  </div>
+</div>
+
+<!-- 🎵 AUDIO (arquivo local) -->
+<audio id="music" preload="auto">
+  <source src="msc.mp3" type="audio/mpeg">
+  Seu navegador não suporta áudio.
+</audio>
+
+<script>
+/* 🎵 MUSIC CONTROL */
+const music = document.getElementById("music");
+const playBtn = document.getElementById("playBtn");
+let isPlaying = false;
+
+function toggleMusic() {
+  if (!isPlaying) {
+    music.play();
+    playBtn.textContent = "⏸ pausar música";
+    isPlaying = true;
+  } else {
+    music.pause();
+    playBtn.textContent = "▶ tocar música";
+    isPlaying = false;
+  }
+}
+
+/* 💬 FRASES */
+const frases = [
+
+  "Eu fico mais do que alegre da pequena possibilidade dos recantos da sua boca ficarem côncavos num riso que poderia ser infinito.",
+
+  "Quando eu digito que você é linda, mas é corrigido para: se os deuses tecerem beleza, em vós depositaram o seu mais raro tear.",
+
+  "Quando eu digo que você é uma ótima companhia, mas o meu corretor corrige pra: meu bombeador sanguíneo arde em desejo por tua doce presença.",
+
+  "Quando eu digito que te acho mais do que capaz, mas autocorrige para: já te enunciei que és a própria personificação do bem feito?",
+
+  "Quando eu digito no dia a dia 'bom dia', mas autocorrige pra: que vossa enobrecedora aurora seja o primeiro raio crepuscular que concebe o meu dia.",
+
+  "Quando eu digito que estou orgulhoso de você, mas autocorrige pra: vossa augusta existência satisfaz a qualquer pessoa, por sua inefável e singular unicidade que me faz te admirar, e não só a mim.",
+
+  "Quando eu digo que você é necessária e na verdade se autocorrige para: tu és o elixir pelo qual monarcas e burgueses morriam para achar, pois precisavam de ti para subsistência.",
+
+  "Você é memorável.",
+
+  "Acho que eu não conseguiria pensar que você não existe. Na verdade, eu acho que as pessoas não conseguiriam fingir isto.",
+
+  "É específico o reconforto de conversar com você e conhecer um pouco mais do seu lado escondido.",
+
+  "É de se conversar com o sol e pedir pra ele ficar mais fraco quando você caminha sob o dia, sabia?",
+
+  "E eu falo de você pras estrelas, e peço para que elas te guiem à noite.",
+
+  "Eu tento disfarçar um pouco (ou não), e mesmo que eu tentasse dar passos pra longe, cada movimento meu ainda tropeçaria em seu nome.",
+
+  "Você simplesmente permanece, em ecos pela mente.",
+
+  "Afinal, uma das suas características é ser tão inesquecível como um perfume que impregna tudo e não sai nem banhado em lama.",
+
+  "Existe essa teimosia bonita. Afinal, te conhecer é uma experiência única, sem volta.",
+
+  "É aprender a admirar não só os grandes detalhes, mas também os pequenos — como os rostinhos espontâneos de labubu que você faz de repente.",
+
+  "Ei. Eu sei que você deu tudo de si hoje. Ontem. Anteontem.",
+
+  "Eu sei o que isso te custou. Coisas que você não disse a ninguém.",
+
+  "Sei que você só queria ficar um momento só.",
+
+  "Sei que você queria apoio quando menos pôde ter.",
+
+  "Sei que não teve a ajuda ou a compreensão que queria.",
+
+  "Sei que tudo parece nebuloso.",
+
+  "Parece que nunca dá certo.",
+
+  "Parece que o cansaço nunca tem fim.",
+
+  "Ei. Diminui o seu ritmo.",
+
+  "O ano mal começou.",
+
+  "Você tem um futuro lindo resguardado pela frente.",
+
+  "Você tem dias ensolarados inteiros te esperando.",
+
+  "Rolês bonitos com a sua melhor amiga.",
+
+  "Você tem troféus a ganhar.",
+
+  "Pare de se culpar um pouco.",
+
+  "Não é culpa sua.",
+
+  "Você é gentil com todo mundo.",
+
+  "Então seja gentil consigo mesma.",
+
+  "A cerejinha interna agradece.",
+
+  "Essa garota sonhadora nunca sumiu.",
+
+  "Ela ainda está aí. Viva. Atenta. Cheia de ideias.",
+
+  "Pessoas realmente especiais geralmente se cobram mais do que as demais.",
+
+  "E você…",
+
+  "É um capítulo interessante a cada página.",
+
+  "E assim é o meu corretor sempre que falo sobre você.",
+
+  "Sempre."
+];
+
+let fraseIndex = 0;
+let isTyping = false;
+
+function sendMessage() {
+  if (isTyping || fraseIndex >= frases.length) return;
+
+  const chat = document.getElementById("chat");
+  const bubble = document.createElement("div");
+  bubble.className = "message";
+  chat.appendChild(bubble);
+
+  const texto = frases[fraseIndex];
+  let i = 0;
+  isTyping = true;
+
+  const interval = setInterval(() => {
+    bubble.textContent += texto[i];
+    i++;
+    chat.scrollTop = chat.scrollHeight;
+
+    if (i >= texto.length) {
+      clearInterval(interval);
+      isTyping = false;
+      fraseIndex++;
+    }
+  }, 65);
+}
+</script>
+
+</body>
+</html>
